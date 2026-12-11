@@ -28,7 +28,7 @@ namespace Services {
         logger::info("TranslationService: Game language is '{}'", language);
 
         auto path = std::filesystem::path("Data/Interface/Translations") /
-                    fmt::format("CraftingInventoryExtender_{}.txt", language);
+                    std::format("CraftingInventoryExtender_{}.txt", language);
 
         if (ParseFile(path)) {
             logger::info("TranslationService: Loaded {} translations from {}",

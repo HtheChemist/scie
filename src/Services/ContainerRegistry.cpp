@@ -335,7 +335,7 @@ namespace Services {
 
         std::uint32_t count = 0;
 
-        cell->ForEachReference([&](RE::TESObjectREFR& ref) {
+        cell->ForEachReference([&](RE::TESObjectREFR* a_refPtr) { auto& ref = *a_refPtr;
             auto* baseObj = ref.GetBaseObject();
             if (!baseObj || baseObj->GetFormType() != RE::FormType::Container) {
                 return RE::BSContainer::ForEachResult::kContinue;
@@ -411,7 +411,7 @@ namespace Services {
         // Collect player-enabled containers in current cell
         std::vector<std::tuple<std::string, std::uint32_t, std::string>> entries;  // plugin, localID, editorID
 
-        cell->ForEachReference([&](RE::TESObjectREFR& ref) {
+        cell->ForEachReference([&](RE::TESObjectREFR* a_refPtr) { auto& ref = *a_refPtr;
             auto* baseObj = ref.GetBaseObject();
             if (!baseObj || baseObj->GetFormType() != RE::FormType::Container) {
                 return RE::BSContainer::ForEachResult::kContinue;
@@ -452,7 +452,7 @@ namespace Services {
         auto outputDir = std::filesystem::path("Data/SKSE/Plugins/CraftingInventoryExtender");
         std::filesystem::create_directories(outputDir);
 
-        auto outputPath = outputDir / fmt::format("SCIE_Snapshot_{}.ini", timestamp);
+        auto outputPath = outputDir / std::format("SCIE_Snapshot_{}.ini", timestamp);
 
         // Write the file
         std::ofstream file(outputPath);
@@ -468,7 +468,7 @@ namespace Services {
         file << "; SCIE Container Snapshot\n";
         file << "; Generated: " << dateStr << "\n";
         file << "; Location: " << (cell->GetFormEditorID() ? cell->GetFormEditorID() : "Unknown") << "\n";
-        file << "; Cell FormID: " << fmt::format("{:08X}", cell->GetFormID()) << "\n";
+        file << "; Cell FormID: " << std::format("{:08X}", cell->GetFormID()) << "\n";
         file << ";\n";
         file << "; Copy this file to Data/SKSE/Plugins/CraftingInventoryExtender/\n";
         file << "; to make these containers permanently enabled.\n";
@@ -477,9 +477,9 @@ namespace Services {
 
         for (const auto& [plugin, localID, editorID] : entries) {
             if (!editorID.empty()) {
-                file << fmt::format("{}|0x{:06X} = true    ; {}\n", plugin, localID, editorID);
+                file << std::format("{}|0x{:06X} = true    ; {}\n", plugin, localID, editorID);
             } else {
-                file << fmt::format("{}|0x{:06X} = true\n", plugin, localID);
+                file << std::format("{}|0x{:06X} = true\n", plugin, localID);
             }
         }
 
@@ -508,7 +508,7 @@ namespace Services {
         // Collect FormIDs of containers in cell
         std::vector<RE::FormID> containerIDs;
 
-        cell->ForEachReference([&](RE::TESObjectREFR& ref) {
+        cell->ForEachReference([&](RE::TESObjectREFR* a_refPtr) { auto& ref = *a_refPtr;
             auto* baseObj = ref.GetBaseObject();
             if (!baseObj || baseObj->GetFormType() != RE::FormType::Container) {
                 return RE::BSContainer::ForEachResult::kContinue;
@@ -551,7 +551,7 @@ namespace Services {
         auto playerPos = player->GetPosition();
         float maxRadius = a_maxDistance > 0.0f ? a_maxDistance : INISettings::GetSingleton()->GetMaxContainerDistance();
 
-        cell->ForEachReference([&](RE::TESObjectREFR& ref) {
+        cell->ForEachReference([&](RE::TESObjectREFR* a_refPtr) { auto& ref = *a_refPtr;
             auto* baseObj = ref.GetBaseObject();
             if (!baseObj || baseObj->GetFormType() != RE::FormType::Container) {
                 return RE::BSContainer::ForEachResult::kContinue;
@@ -593,7 +593,7 @@ namespace Services {
         auto playerPos = player->GetPosition();
         float maxRadius = a_maxDistance > 0.0f ? a_maxDistance : INISettings::GetSingleton()->GetMaxContainerDistance();
 
-        cell->ForEachReference([&](RE::TESObjectREFR& ref) {
+        cell->ForEachReference([&](RE::TESObjectREFR* a_refPtr) { auto& ref = *a_refPtr;
             auto* baseObj = ref.GetBaseObject();
             if (!baseObj || baseObj->GetFormType() != RE::FormType::Container) {
                 return RE::BSContainer::ForEachResult::kContinue;
@@ -629,7 +629,7 @@ namespace Services {
         auto playerPos = player->GetPosition();
         float maxRadius = a_maxDistance > 0.0f ? a_maxDistance : INISettings::GetSingleton()->GetMaxContainerDistance();
 
-        cell->ForEachReference([&](RE::TESObjectREFR& ref) {
+        cell->ForEachReference([&](RE::TESObjectREFR* a_refPtr) { auto& ref = *a_refPtr;
             auto* baseObj = ref.GetBaseObject();
             if (!baseObj || baseObj->GetFormType() != RE::FormType::Container) {
                 return RE::BSContainer::ForEachResult::kContinue;
@@ -741,7 +741,7 @@ namespace Services {
                         displayName = "container in " + (pluginName.empty() ? "Unknown" : pluginName);
                     }
                     auto msg = std::format("SCIE: {} not loaded (too far away)", displayName);
-                    RE::DebugNotification(msg.c_str());
+                    RE::SendHUDMessage::ShowHUDMessage(msg.c_str());
                 }
                 continue;
             }
@@ -922,7 +922,7 @@ namespace Services {
 
         for (int i = startIdx; i < endIdx; ++i) {
             const auto& info = sorted[i];
-            std::string name = info.name.empty() ? fmt::format("Container {:08X}", info.formID) : info.name;
+            std::string name = info.name.empty() ? std::format("Container {:08X}", info.formID) : info.name;
 
             // Check for warning suffixes
             auto* form = RE::TESForm::LookupByID(info.formID);
@@ -996,7 +996,7 @@ namespace Services {
 
                     // Append suffixes matching GetPlayerContainerPage pattern
                     if (name.empty()) {
-                        name = fmt::format("Container {:08X}", entry.formID);
+                        name = std::format("Container {:08X}", entry.formID);
                     }
 
                     if (IsContainerUnsafe(ref)) {
@@ -1041,10 +1041,10 @@ namespace Services {
                 } else {
                     // Form exists but isn't a reference
                     const char* formName = form->GetName();
-                    name = (formName && formName[0]) ? formName : fmt::format("Container {:08X}", entry.formID);
+                    name = (formName && formName[0]) ? formName : std::format("Container {:08X}", entry.formID);
                 }
             } else {
-                name = fmt::format("Container {:08X}", entry.formID);
+                name = std::format("Container {:08X}", entry.formID);
             }
 
             // Check for player override

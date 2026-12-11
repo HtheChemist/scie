@@ -608,7 +608,7 @@ namespace Hooks::InventoryHooks {
 
     /// Show a user-friendly error message box
     void ShowDependencyError(const char* details) {
-        std::string msg = fmt::format(
+        std::string msg = std::format(
             "SCIE could not initialize due to a dependency problem.\n\n"
             "Error: {}\n\n"
             "Please ensure you have:\n"
@@ -645,7 +645,7 @@ namespace Hooks::InventoryHooks {
             }
             logger::info("Address Library check passed (test address: {:X})", testLookup.address());
         } catch (const std::exception& e) {
-            ShowDependencyError(fmt::format("Address Library lookup failed: {}", e.what()).c_str());
+            ShowDependencyError(std::format("Address Library lookup failed: {}", e.what()).c_str());
             return false;
         } catch (...) {
             ShowDependencyError("Address Library lookup failed with unknown error.\n"
@@ -741,7 +741,7 @@ namespace Hooks::InventoryHooks {
             }
         } catch (const std::exception& e) {
             logger::error("Exception during hook installation: {}", e.what());
-            ShowDependencyError(fmt::format("Hook installation failed: {}", e.what()).c_str());
+            ShowDependencyError(std::format("Hook installation failed: {}", e.what()).c_str());
             MH_Uninitialize();
             return false;
         } catch (...) {

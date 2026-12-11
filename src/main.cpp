@@ -77,7 +77,7 @@ namespace {
         // Ensure directory exists
         std::filesystem::create_directories(*logDir);
 
-        auto path = *logDir / fmt::format(FMT_STRING("{}.log"), Version::NAME);
+        auto path = *logDir / std::format("{}.log", Version::NAME);
 
         try {
             auto sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(path.string(), true);
@@ -101,7 +101,7 @@ namespace {
             }
             logger::info("Game: Skyrim {} v{}.{}.{}.{}", runtime, ver[0], ver[1], ver[2], ver[3]);
         } catch (const std::exception& ex) {
-            SKSE::stl::report_and_fail(fmt::format("Log init failed: {}", ex.what()));
+            SKSE::stl::report_and_fail(std::format("Log init failed: {}", ex.what()));
         }
     }
 

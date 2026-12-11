@@ -298,7 +298,7 @@ namespace Services {
         int containerRefs = 0;
 
         int mountRefs = 0;
-        m_cachedCell->ForEachReference([this, &totalRefs, &containerRefs, &mountRefs](RE::TESObjectREFR& ref) {
+        m_cachedCell->ForEachReference([this, &totalRefs, &containerRefs, &mountRefs](RE::TESObjectREFR* a_refPtr) { auto& ref = *a_refPtr;
             totalRefs++;
 
             // Check if it's a container
@@ -437,7 +437,7 @@ namespace Services {
         auto playerPos = player->GetPosition();
 
         std::vector<RE::TESObjectREFR*> result;
-        currentCell->ForEachReference([this, &result, &playerPos, maxDist](RE::TESObjectREFR& ref) {
+        currentCell->ForEachReference([this, &result, &playerPos, maxDist](RE::TESObjectREFR* a_refPtr) { auto& ref = *a_refPtr;
             if (IsPlayerFollower(&ref)) {
                 float distance = playerPos.GetDistance(ref.GetPosition());
                 if (distance <= maxDist) {
