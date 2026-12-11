@@ -45,10 +45,14 @@ set(ENABLE_SKYRIM_SE ON CACHE BOOL "" FORCE)
 set(ENABLE_SKYRIM_AE ON CACHE BOOL "" FORCE)
 set(ENABLE_SKYRIM_VR ON CACHE BOOL "" FORCE)
 set(ENABLE_XBYAK ON CACHE BOOL "" FORCE)
+set(SKSE_SUPPORT_XBYAK ON CACHE BOOL "" FORCE)
+# Skyrim 1.7.99+ ships Address Library in a new on-disk format (format 5: dense
+# uint32 table, fixed 64-byte name header). CharmedBaryon v3.7.0 cannot parse it;
+# the maintained alandtse fork reads format 5 and carries the 1.7 ID/layout fixes.
 FetchContent_Declare(
     CommonLibSSE
-    GIT_REPOSITORY https://github.com/CharmedBaryon/CommonLibSSE-NG.git
-    GIT_TAG v3.7.0
+    GIT_REPOSITORY https://github.com/alandtse/CommonLibSSE-NG.git
+    GIT_TAG v20.0.0
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(CommonLibSSE)

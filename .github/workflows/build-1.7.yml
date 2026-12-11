@@ -1,0 +1,49 @@
+# Test build for the Skyrim 1.7 port (alandtse CommonLibSSE-NG).
+# Runs on any push to skyrim-1.7 or manually; uploads the DLL as an artifact.
+name: Build (1.7 port)
+
+on:
+  push:
+    branches: [skyrim-1.7]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/vcpkg_binary_cache,readwrite"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache vcpkg binary packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/vcpkg_binary_cache
+          key: vcpkg-bin-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/ports/**') }}
+          restore-keys: vcpkg-bin-
+
+      - name: Clone vcpkg
+        shell: pwsh
+        run: |
+          git clone https://github.com/microsoft/vcpkg.git
+          ./vcpkg/bootstrap-vcpkg.bat -disableMetrics
+
+      - name: Configure
+        shell: pwsh
+        run: cmake --preset release
+        env:
+          VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build build/release --config Release
+
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: CraftingInventoryExtender-1.7-test
+          path: |
+            build/release/Release/CraftingInventoryExtender.dll
+            build/release/Release/CraftingInventoryExtender.pdb
+          if-no-files-found: error
